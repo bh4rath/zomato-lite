@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zomato Lite
 
-## Getting Started
+A small review app for **Ludhiana Burrito** — Indian, Sector 32.
 
-First, run the development server:
+It has two screens and two APIs:
+
+- `/review/1` writes a review.
+- `/restaurant/1` shows the restaurant, its average rating, the latest review, and older reviews.
+- `POST /api/reviews` validates and saves a review.
+- `GET /api/restaurants/1` computes the average, count, latest review, and review list.
+
+## Stack
+
+- Next.js 15 (App Router) + TypeScript
+- Tailwind CSS
+- Neon Postgres
+- `@neondatabase/serverless` with raw SQL
+- Vercel
+
+## Local setup
+
+```bash
+npm install
+```
+
+Create `.env.local` with your Neon connection string:
+
+```env
+DATABASE_URL=postgresql://...
+```
+
+Create the tables and seed the restaurant and three reviews:
+
+```bash
+npm run db:setup
+```
+
+Start the app:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## The important design rule
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The `reviews` table stores facts: who rated what, when. It does **not** store an average or a latest-review column.
 
-## Learn More
+The API computes those answers on every request:
 
-To learn more about Next.js, take a look at the following resources:
+```sql
+SELECT ROUND(AVG(rating)::numeric, 1), COUNT(*)::int
+FROM reviews
+WHERE restaurant_id = $1;
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The frontend only prints the numbers it receives.
