@@ -1,5 +1,7 @@
 # Zomato Lite
 
+Live app: <https://zomato-lite-ten-beige.vercel.app>
+
 A small review app for **Ludhiana Burrito** — Indian, Sector 32.
 
 It has two screens and two APIs:
